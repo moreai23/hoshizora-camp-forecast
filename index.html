@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101820" />
+    <title>星空キャンプ予報</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <p class="eyebrow">天の川が見える日を選ぶ</p>
+          <h1>星空キャンプ予報</h1>
+        </div>
+        <button class="icon-button" id="settingsButton" aria-label="設定" title="設定">⚙</button>
+      </header>
+
+      <main>
+        <section class="location-band" aria-labelledby="locationTitle">
+          <div>
+            <p class="section-label">観測場所</p>
+            <button class="location-button" id="locationButton">
+              <span id="locationName">福岡県 福岡市周辺</span>
+              <span aria-hidden="true">⌄</span>
+            </button>
+          </div>
+          <div class="quick-summary" id="quickSummary"></div>
+        </section>
+
+        <div class="data-status" id="dataStatus" role="status">
+          <span class="status-dot loading"></span>
+          <span>実際の天気予報を取得しています</span>
+        </div>
+
+        <section class="calendar-section" aria-labelledby="calendarTitle">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">星空カレンダー</p>
+              <h2 id="calendarTitle">2026年6月</h2>
+            </div>
+            <div class="month-controls">
+              <button class="icon-button" id="prevMonth" aria-label="前の月" title="前の月">←</button>
+              <span class="month-indicator" id="monthIndicator">6月</span>
+              <button class="icon-button" id="nextMonth" aria-label="次の月" title="次の月">→</button>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="星空チャンスの凡例">
+            <span><i class="chance-dot excellent"></i>かなり期待</span>
+            <span><i class="chance-dot good"></i>条件よければ</span>
+            <span><i class="chance-dot caution"></i>注意あり</span>
+            <span><i class="chance-dot poor"></i>厳しい</span>
+          </div>
+
+          <div class="weekdays" aria-hidden="true">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid" aria-label="月間星空カレンダー"></div>
+        </section>
+
+        <section class="insight-band">
+          <div class="moon-visual" id="moonVisual" aria-hidden="true"></div>
+          <div>
+            <p class="section-label">こっそり月の話</p>
+            <h2 id="moonTitle">新月前後は星空向き</h2>
+            <p id="moonTip">月明かりが少ない夜は、天の川の淡い光まで見つけやすくなります。</p>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="メインナビゲーション">
+        <button class="nav-item active" data-view="calendar"><span>▦</span>カレンダー</button>
+        <button class="nav-item" data-view="location"><span>⌖</span>場所</button>
+        <button class="nav-item" data-view="notes"><span>✓</span>メモ</button>
+      </nav>
+    </div>
+
+    <dialog id="detailDialog" class="sheet-dialog">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="section-label" id="detailLocation">福岡県 福岡市周辺</p>
+          <h2 id="detailDate">6月27日</h2>
+        </div>
+        <button class="icon-button" data-close-dialog="detailDialog" aria-label="閉じる" title="閉じる">×</button>
+      </div>
+      <div class="score-hero">
+        <div class="score-ring" id="scoreRing"><strong id="scoreValue">86</strong><span>点</span></div>
+        <div>
+          <p class="chance-title" id="chanceTitle">天の川チャンス高め</p>
+          <p id="bestTime">23:40から2:10が狙い目です</p>
+        </div>
+      </div>
+      <div class="condition-list" id="conditionList"></div>
+      <label class="note-field">
+        <span>キャンプ判断メモ</span>
+        <textarea id="noteInput" rows="3" placeholder="例: 風が強ければ林間サイトに変更"></textarea>
+      </label>
+      <div class="sheet-actions">
+        <button class="secondary-button" data-close-dialog="detailDialog">戻る</button>
+        <button class="primary-button" id="saveNoteButton">メモを保存</button>
+      </div>
+    </dialog>
+
+    <dialog id="locationDialog" class="sheet-dialog compact-dialog">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div><p class="section-label">観測場所</p><h2>場所を選ぶ</h2></div>
+        <button class="icon-button" data-close-dialog="locationDialog" aria-label="閉じる" title="閉じる">×</button>
+      </div>
+      <div class="location-options" id="locationOptions"></div>
+    </dialog>
+
+    <dialog id="notesDialog" class="sheet-dialog compact-dialog">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div><p class="section-label">保存済み</p><h2>キャンプ判断メモ</h2></div>
+        <button class="icon-button" data-close-dialog="notesDialog" aria-label="閉じる" title="閉じる">×</button>
+      </div>
+      <div class="saved-notes" id="savedNotes"></div>
+    </dialog>
+
+    <dialog id="settingsDialog" class="sheet-dialog compact-dialog">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div><p class="section-label">設定</p><h2>風の注意ライン</h2></div>
+        <button class="icon-button" data-close-dialog="settingsDialog" aria-label="閉じる" title="閉じる">×</button>
+      </div>
+      <label class="range-field">
+        <span>注意を表示する風速</span>
+        <output id="windThresholdOutput">5.0 m/s</output>
+        <input id="windThreshold" type="range" min="3" max="8" step="0.5" value="5" />
+      </label>
+      <p class="support-copy">自分の装備や経験に合わせて変更できます。初期値は5m/sです。</p>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
